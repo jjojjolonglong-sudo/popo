@@ -1,1 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>popo · pmpm 관리</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='5' fill='%233d5a80'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/config.js"></script>
+<script src="https://jjojjolonglong-sudo.github.io/mnmn/core.v1.js"></script>
+<style>
+  :root{ --bg:#f3f5f8; --card:#fff; --line:#e1e6ee; --line2:#eef1f5; --ink:#1f2733; --sub:#6b7686; --faint:#a8b1bf; --acc:#3d5a80; --acc2:#e8eef6; --warn:#c0392b; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:var(--bg); color:var(--ink); font:13px/1.45 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; overscroll-behavior:none; }
+  button, input, select{ font:inherit; color:inherit; }
+  .wrap{ max-width:1200px; margin:0 auto; padding:14px 16px 40px; }
+  header{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  header h1{ font-size:16px; font-weight:800; letter-spacing:-.01em; }
+  header h1 small{ font-size:12px; font-weight:600; color:var(--sub); margin-left:6px; }
+  header .sp{ flex:1; }
+  .btn{ height:30px; padding:0 12px; border:1px solid var(--line); border-radius:4px; background:var(--card); cursor:pointer; font-size:12.5px; font-weight:600; white-space:nowrap; }
+  .btn:hover{ border-color:var(--acc); color:var(--acc); }
+  .btn.pri{ background:var(--acc); border-color:var(--acc); color:#fff; }
+  .btn.pri:hover{ filter:brightness(1.1); color:#fff; }
+  .btn.ic{ width:30px; padding:0; display:grid; place-items:center; }
+  .btn svg{ width:15px; height:15px; }
+  .tabs{ display:flex; gap:2px; border-bottom:1px solid var(--line); margin-bottom:10px; }
+  .tab{ padding:8px 14px; border:0; background:none; cursor:pointer; font-weight:700; color:var(--sub); border-bottom:2px solid transparent; margin-bottom:-1px; }
+  .tab.on{ color:var(--acc); border-bottom-color:var(--acc); }
+  .bar{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+  .bar label{ display:flex; align-items:center; gap:6px; font-size:12px; color:var(--sub); font-weight:600; }
+  .bar input, .tools input{ height:30px; border:1px solid var(--line); border-radius:4px; background:var(--card); padding:0 8px; outline:none; }
+  .bar input:focus, .tools input:focus{ border-color:var(--acc); }
+  .bar .cnt{ margin-left:auto; font-size:12px; color:var(--sub); }
+  .tablebox{ background:var(--card); border:1px solid var(--line); border-radius:6px; overflow:auto; max-height:calc(100vh - 230px); }
+  table{ border-collapse:separate; border-spacing:0; width:100%; font-variant-numeric:tabular-nums; }
+  th{ position:sticky; top:0; z-index:1; background:#f8fafc; text-align:left; font-size:11.5px; font-weight:700; color:var(--sub);
+    padding:7px 10px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none; }
+  th:hover{ color:var(--ink); }
+  th .ty{ font-weight:500; color:var(--faint); margin-left:4px; font-size:10.5px; }
+  th .ar{ color:var(--acc); margin-left:3px; }
+  td{ padding:5px 10px; border-bottom:1px solid var(--line2); white-space:nowrap; max-width:280px; overflow:hidden; text-overflow:ellipsis; cursor:text; }
+  tr:hover td{ background:#fafbfd; }
+  td.num{ text-align:right; }
+  td.nul{ color:var(--faint); }
+  td.bool{ cursor:pointer; text-align:center; }
+  td.ro{ cursor:default; color:var(--sub); }
+  td.edit{ padding:2px 4px; background:var(--acc2) !important; }
+  td.edit input{ width:100%; min-width:90px; height:24px; border:1px solid var(--acc); border-radius:3px; padding:0 6px; outline:none; background:#fff; }
+  td.saved{ animation:saved 1s ease-out; }
+  @keyframes saved{ from{ background:#dff3e6; } to{ background:transparent; } }
+  td.act{ width:34px; text-align:center; cursor:default; }
+  td.act button{ border:0; background:none; cursor:pointer; color:var(--faint); padding:2px; display:grid; place-items:center; }
+  td.act button:hover{ color:var(--warn); }
+  td.act svg{ width:14px; height:14px; }
+  tr.newrow td{ background:#fbfcff; }
+  tr.newrow input{ width:100%; min-width:80px; height:26px; border:1px solid var(--line); border-radius:3px; padding:0 6px; outline:none; }
+  tr.newrow input:focus{ border-color:var(--acc); }
+  .menu{ position:absolute; z-index:5; background:var(--card); border:1px solid var(--line); border-radius:6px; box-shadow:0 6px 20px rgba(0,0,0,.08);
+    padding:8px; min-width:200px; max-height:360px; overflow:auto; }
+  .menu label{ display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:3px; cursor:pointer; font-size:12.5px; }
+  .menu label:hover{ background:var(--acc2); }
+  .menu .ty{ color:var(--faint); font-size:11px; margin-left:auto; }
+  details.tools{ margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:10px 14px; }
+  details.tools summary{ cursor:pointer; font-weight:700; color:var(--sub); }
+  .tools .row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+  .tools .row b{ width:110px; font-size:12.5px; }
+  .tools .hint{ font-size:11.5px; color:var(--sub); }
+  .login{ max-width:320px; margin:80px auto; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:24px; }
+  .login h2{ font-size:16px; margin-bottom:14px; }
+  .login input{ width:100%; height:34px; border:1px solid var(--line); border-radius:4px; padding:0 10px; margin-bottom:8px; outline:none; }
+  .login input:focus{ border-color:var(--acc); }
+  .login .btn{ width:100%; height:34px; }
+  .toast{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1f2733; color:#fff; padding:8px 14px; border-radius:6px; font-size:12.5px;
+    opacity:0; pointer-events:none; transition:opacity .2s; z-index:10; }
+  .toast.on{ opacity:1; }
+  .empty{ padding:30px; text-align:center; color:var(--sub); }
+  ::-webkit-scrollbar{ width:8px; height:8px; } ::-webkit-scrollbar-thumb{ background:#d3d9e2; border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* popo — pmpm 관리 앱
+   표와 칼럼은 Supabase에서 그대로 읽어 와서 그림. 칼럼을 추가·삭제·변경해도 코드 수정 없이 반영됨.
+   본인 계정(관리자)으로 로그인했을 때만 열림. */
+const CFG = window.APP_CONFIG || {};
+const SB = CFG.SB || 'https://rtvvajhsnwkkrmncyfbs.supabase.co';
+const ANON = CFG.ANON || '';
+const KST = 9 * 3600e3;
+const LABEL = { pmpm_log: '기록', pmpm_badge: '이모지', pmpm_cycle: '공용 타이머' };
+const DEFAULT_HIDE = { pmpm_log: ['id', 'updated_at'], pmpm_badge: ['updated_at'] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('popo_' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('popo_' + k, JSON.stringify(v)); }catch(e){} }
+};
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2200); }
 
+/* ---------- 서버 ---------- */
+async function api(path, opts = {}){
+  const tok = await Core.token();
+  const r = await fetch(SB + '/rest/v1/' + path, {
+    method: opts.method || 'GET',
+    headers: { apikey: ANON, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+  });
+  const txt = await r.text();
+  if (!r.ok){ let m = txt; try{ const j = JSON.parse(txt); m = j.message || j.hint || txt; }catch(e){} throw new Error(m); }
+  return txt ? JSON.parse(txt) : null;
+}
+const rpc = (fn, body = {}) => api('rpc/' + fn, { method: 'POST', body });
+
+/* ---------- 값 다루기 ---------- */
+const isNum = t => /^(integer|bigint|smallint|numeric|real|double precision)$/.test(t);
+const isTs = t => t.startsWith('timestamp');
+const pad = n => String(n).padStart(2, '0');
+function showTs(v){
+  const d = new Date(Date.parse(v) + KST);
+  const s = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  return d.getUTCSeconds() ? s + ':' + pad(d.getUTCSeconds()) : s;
+}
+function show(col, v){
+  if (v == null) return '–';
+  if (col.data_type === 'boolean') return v ? '✓' : '·';
+  if (isTs(col.data_type)) return showTs(v);
+  if (isNum(col.data_type)) return Number(v).toLocaleString('ko-KR');
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+function editText(col, v){
+  if (v == null) return '';
+  if (isTs(col.data_type)) return showTs(v);
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+// 입력한 글자를 칼럼 형식에 맞는 값으로
+function parse(col, s){
+  s = s.trim();
+  if (s === '') return col.is_nullable ? null : (col.data_type === 'text' ? '' : undefined);
+  const t = col.data_type;
+  if (isNum(t)){ const n = Number(s.replace(/,/g, '')); if (isNaN(n)) throw new Error('숫자를 입력하세요'); return n; }
+  if (t === 'boolean') return /^(true|1|y|yes|예|o|✓)$/i.test(s);
+  if (isTs(t)){
+    const m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (!m) throw new Error('예: 2026-12-08 21:00');
+    const ms = Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) - KST;
+    return new Date(ms).toISOString();
+  }
+  if (t === 'date'){ if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error('예: 2026-12-08'); return s; }
+  if (t === 'json' || t === 'jsonb'){ try{ return JSON.parse(s); }catch(e){ throw new Error('JSON 형식이 아니에요'); } }
+  return s;
+}
+
+/* ---------- 상태 ---------- */
+let schema = {};        // { table: [col...] }
+let tableNames = [];
+let cur = store.get('tab', 'pmpm_log');
+let rows = [], sortBy = null, sortAsc = false, nicks = [];
+const hidden = t => new Set(store.get('hide_' + t, DEFAULT_HIDE[t] || []));
+const filt = t => store.get('filt_' + t, {});
+
+/* ---------- 화면 ---------- */
+function loginView(msg){
+  $('#root').innerHTML = `<form class="login" id="lf"><h2>popo 로그인</h2>
+    <input id="le" type="email" placeholder="이메일" autocomplete="username">
+    <input id="lp" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <button class="btn pri">로그인</button>${msg ? `<p style="margin-top:10px;color:var(--warn);font-size:12px">${esc(msg)}</p>` : ''}</form>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    try{ await Core.login($('#le').value.trim(), $('#lp').value); start(); }
+    catch(err){ loginView(err.message); }
+  };
+  $('#le').focus();
+}
+
+async function start(){
+  if (!window.Core || !Core.ses()){ loginView(); return; }
+  try{
+    const meta = await rpc('pmpm_admin_tables');
+    schema = {};
+    meta.forEach(c => (schema[c.table_name] = schema[c.table_name] || []).push(c));
+    tableNames = Object.keys(schema).sort((a, b) => (a === 'pmpm_log' ? -1 : b === 'pmpm_log' ? 1 : a.localeCompare(b)));
+    if (!schema[cur]) cur = tableNames[0];
+    frame();
+    await loadRows();
+  }catch(err){
+    if (/not_admin/.test(err.message)) loginView('관리자 계정이 아니에요.');
+    else if (/로그인/.test(err.message)) loginView();
+    else { frame(); $('#tb').innerHTML = `<div class="empty">불러오지 못했어요: ${esc(err.message)}</div>`; }
+  }
+}
+
+function frame(){
+  const cols = schema[cur] || [];
+  const tsCol = cols.find(c => c.column_name === 'slot_start') || cols.find(c => isTs(c.data_type));
+  const hasNick = cols.some(c => c.column_name === 'nick');
+  const f = filt(cur);
+  $('#root').innerHTML = `
+    <header>
+      <h1>popo<small>pmpm 관리</small></h1><span class="sp"></span>
+      <button class="btn" id="bOut">로그아웃</button>
+      <button class="btn ic" id="bRef" title="새로고침"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M13 8a5 5 0 1 1-1.5-3.6"/><path d="M12 1.8v3h-3"/></svg></button>
+    </header>
+    <div class="tabs">${tableNames.map(t => `<button class="tab${t === cur ? ' on' : ''}" data-t="${t}">${esc(LABEL[t] || t)}</button>`).join('')}</div>
+    <div class="bar">
+      ${tsCol ? `<label>${esc(tsCol.column_name)} <input type="date" id="fFrom" max="9999-12-31" value="${f.from || ''}"> ~ <input type="date" id="fTo" max="9999-12-31" value="${f.to || ''}"></label>` : ''}
+      ${hasNick ? `<label>닉네임 <input id="fNick" list="nickList" placeholder="전체" value="${esc(f.nick || '')}" style="width:130px"></label><datalist id="nickList"></datalist>` : ''}
+      ${(tsCol || hasNick) ? '<button class="btn" id="fClear">필터 지우기</button>' : ''}
+      <button class="btn" id="bCols">칼럼 보기 ▾</button>
+      <button class="btn" id="bAdd">+ 행 추가</button>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="tablebox" id="tb"><div class="empty">불러오는 중…</div></div>
+    <details class="tools" ${store.get('toolsOpen', false) ? 'open' : ''} id="tools"><summary>도구</summary>
+      <div class="row"><b>닉네임 합치기</b>
+        <input id="mFrom" list="nickList" placeholder="바꿀 닉네임" style="width:140px"> → <input id="mTo" list="nickList" placeholder="합칠 닉네임" style="width:140px">
+        <button class="btn" id="bMerge">합치기</button>
+        <span class="hint">같은 시각의 세션이 양쪽에 다 있으면 그 줄은 그대로 두고 알려 줘요.</span></div>
+      <div class="row"><b>공용 비밀번호</b>
+        <input id="pwNew" placeholder="새 비밀번호 (4자 이상)" style="width:200px" autocomplete="off">
+        <button class="btn" id="bPw">바꾸기</button>
+        <span class="hint">바꾸면 모든 참여자가 새 비밀번호를 다시 입력해야 해요.</span></div>
+    </details>`;
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { cur = b.dataset.t; store.set('tab', cur); sortBy = null; frame(); loadRows(); });
+  $('#bRef').onclick = () => start();
+  $('#bOut').onclick = async () => { await Core.logout(); loginView(); };
+  const setF = () => { store.set('filt_' + cur, { from: $('#fFrom')?.value || '', to: $('#fTo')?.value || '', nick: $('#fNick')?.value.trim() || '' }); loadRows(); };
+  ['#fFrom', '#fTo'].forEach(s => { const el = $(s); if (el) el.onchange = setF; });
+  if ($('#fNick')){ $('#fNick').onchange = setF; $('#fNick').onkeydown = e => { if (e.key === 'Enter') setF(); }; }
+  if ($('#fClear')) $('#fClear').onclick = () => { store.set('filt_' + cur, {}); frame(); loadRows(); };
+  $('#bCols').onclick = e => colMenu(e.currentTarget);
+  $('#bAdd').onclick = addRow;
+  $('#tools').ontoggle = () => store.set('toolsOpen', $('#tools').open);
+  $('#bMerge').onclick = merge;
+  $('#bPw').onclick = setPw;
+}
+
+async function loadRows(){
+  const cols = schema[cur] || [], f = filt(cur);
+  const tsCol = cols.find(c => c.column_name === 'slot_start') || cols.find(c => isTs(c.data_type));
+  const q = ['select=*', 'limit=5000'];
+  if (tsCol && f.from) q.push(`${tsCol.column_name}=gte.${encodeURIComponent(new Date(Date.parse(f.from + 'T00:00:00Z') - KST).toISOString())}`);
+  if (tsCol && f.to) q.push(`${tsCol.column_name}=lt.${encodeURIComponent(new Date(Date.parse(f.to + 'T00:00:00Z') - KST + 864e5).toISOString())}`);
+  if (f.nick && cols.some(c => c.column_name === 'nick')) q.push('nick=eq.' + encodeURIComponent(f.nick));
+  if (!sortBy){ sortBy = tsCol ? tsCol.column_name : (cols[0] || {}).column_name; sortAsc = !tsCol; }
+  if (sortBy) q.push(`order=${sortBy}.${sortAsc ? 'asc' : 'desc'}.nullslast`);
+  try{
+    rows = await api(cur + '?' + q.join('&')) || [];
+    if (cols.some(c => c.column_name === 'nick')){
+      const all = await api(cur + '?select=nick&limit=5000') || [];
+      nicks = [...new Set(all.map(r => r.nick).filter(Boolean))].sort();
+      const dl = $('#nickList'); if (dl) dl.innerHTML = nicks.map(n => `<option value="${esc(n)}">`).join('');
+    }
+    renderTable();
+  }catch(err){ $('#tb').innerHTML = `<div class="empty">불러오지 못했어요: ${esc(err.message)}</div>`; }
+}
+
+function visibleCols(){ const h = hidden(cur); return (schema[cur] || []).filter(c => !h.has(c.column_name)); }
+const pkCols = () => (schema[cur] || []).filter(c => c.is_pk);
+const pkQuery = r => pkCols().map(c => `${c.column_name}=eq.${encodeURIComponent(r[c.column_name])}`).join('&');
+
+function renderTable(){
+  const box = $('#tb'), keepY = box.scrollTop, keepX = box.scrollLeft;
+  const cols = visibleCols(), canEdit = pkCols().length > 0;
+  $('#cnt').textContent = `${rows.length.toLocaleString('ko-KR')}행` + (rows.length >= 5000 ? ' (최대 5,000행까지 보여요)' : '');
+  if (!cols.length){ box.innerHTML = '<div class="empty">보이는 칼럼이 없어요. 칼럼 보기에서 켜 주세요.</div>'; return; }
+  const th = cols.map(c => `<th data-c="${esc(c.column_name)}" title="${esc((c.comment || '') + (c.comment ? '\n' : '') + c.data_type + (c.is_pk ? ' · 기본키' : ''))}">${esc(c.column_name)}<span class="ty">${esc(shortType(c.data_type))}</span>${sortBy === c.column_name ? `<span class="ar">${sortAsc ? '▲' : '▼'}</span>` : ''}</th>`).join('');
+  const body = rows.length ? rows.map((r, i) => `<tr data-i="${i}">${cols.map(c => cell(c, r[c.column_name], canEdit)).join('')}${canEdit ? `<td class="act"><button title="이 행 삭제" data-del="${i}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg></button></td>` : ''}</tr>`).join('')
+    : `<tr><td colspan="${cols.length + 1}" class="empty">조건에 맞는 행이 없어요</td></tr>`;
+  box.innerHTML = `<table><thead><tr>${th}${canEdit ? '<th></th>' : ''}</tr></thead><tbody>${body}</tbody></table>`;
+  box.scrollTop = keepY; box.scrollLeft = keepX;
+  box.querySelectorAll('th[data-c]').forEach(h => h.onclick = () => {
+    const c = h.dataset.c; if (sortBy === c) sortAsc = !sortAsc; else { sortBy = c; sortAsc = true; } loadRows();
+  });
+  box.querySelectorAll('td[data-c]').forEach(td => td.onclick = () => startEdit(td));
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => delRow(+b.dataset.del));
+}
+const shortType = t => ({ 'timestamp with time zone': 'time', 'integer': 'int', 'boolean': 'bool', 'text': 'text', 'uuid': 'uuid', 'jsonb': 'json' }[t] || t);
+function cell(c, v, canEdit){
+  const cls = [isNum(c.data_type) ? 'num' : '', v == null ? 'nul' : '', c.data_type === 'boolean' ? 'bool' : '', !canEdit || c.is_pk ? 'ro' : ''].filter(Boolean).join(' ');
+  const txt = show(c, v);
+  return `<td class="${cls}" data-c="${esc(c.column_name)}" title="${esc(txt)}">${esc(txt)}</td>`;
+}
+
+/* ---------- 고치기 ---------- */
+async function saveCell(td, r, col, val){
+  try{
+    const res = await api(cur + '?' + pkQuery(r), { method: 'PATCH', body: { [col.column_name]: val }, headers: { Prefer: 'return=representation' } });
+    if (res && res[0]) Object.assign(r, res[0]);
+    td.outerHTML = cell(col, r[col.column_name], true);
+    const tr = $('#tb').querySelector(`tr[data-i="${rows.indexOf(r)}"]`);
+    const ntd = tr && tr.querySelector(`td[data-c="${CSS.escape(col.column_name)}"]`);
+    if (ntd){ ntd.classList.add('saved'); ntd.onclick = () => startEdit(ntd); }
+  }catch(err){ toast('저장 실패: ' + err.message); renderTable(); }
+}
+function startEdit(td){
+  if (td.classList.contains('ro') || td.classList.contains('edit')) return;
+  const r = rows[+td.parentElement.dataset.i], col = (schema[cur] || []).find(c => c.column_name === td.dataset.c);
+  if (!r || !col) return;
+  if (col.data_type === 'boolean'){ saveCell(td, r, col, !r[col.column_name]); return; }
+  const old = editText(col, r[col.column_name]);
+  td.classList.add('edit'); td.innerHTML = '';
+  const inp = document.createElement('input'); inp.value = old; td.append(inp); inp.focus(); inp.select();
+  let done = false;
+  const finish = async save => {
+    if (done) return; done = true;
+    if (!save || inp.value === old){ td.outerHTML = cell(col, r[col.column_name], true); rebind(); return; }
+    let v;
+    try{ v = parse(col, inp.value); if (v === undefined) throw new Error('비울 수 없는 칸이에요'); }
+    catch(err){ toast(err.message); done = false; inp.focus(); return; }
+    await saveCell(td, r, col, v);
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); finish(true); } if (e.key === 'Escape'){ e.preventDefault(); finish(false); } };
+  inp.onblur = () => finish(true);
+}
+function rebind(){ $('#tb').querySelectorAll('td[data-c]').forEach(td => td.onclick = () => startEdit(td)); }
+
+async function delRow(i){
+  const r = rows[i]; if (!r) return;
+  const desc = visibleCols().slice(0, 4).map(c => `${c.column_name}: ${show(c, r[c.column_name])}`).join('\n');
+  if (!confirm('이 행을 삭제할까요? 되돌릴 수 없어요.\n\n' + desc)) return;
+  try{ await api(cur + '?' + pkQuery(r), { method: 'DELETE' }); rows.splice(i, 1); renderTable(); toast('삭제했어요'); }
+  catch(err){ toast('삭제 실패: ' + err.message); }
+}
+
+function addRow(){
+  const box = $('#tb'); if (box.querySelector('tr.newrow')) return;
+  const cols = (schema[cur] || []).filter(c => !(c.is_pk && c.has_default));
+  const tb = box.querySelector('tbody'); if (!tb) return;
+  const vis = visibleCols();
+  const tr = document.createElement('tr'); tr.className = 'newrow';
+  tr.innerHTML = vis.map(c => (c.is_pk && c.has_default) ? '<td class="ro nul">자동</td>'
+    : `<td><input data-c="${esc(c.column_name)}" placeholder="${esc(c.has_default ? '(기본값)' : c.is_nullable ? '' : '필수')}"></td>`).join('')
+    + '<td class="act"><button title="저장" id="nrSave" style="color:var(--acc)">✓</button></td>';
+  tb.prepend(tr);
+  const hiddenReq = cols.filter(c => !c.is_nullable && !c.has_default && !vis.includes(c));
+  if (hiddenReq.length) toast('숨긴 필수 칼럼이 있어요: ' + hiddenReq.map(c => c.column_name).join(', '));
+  const first = tr.querySelector('input'); if (first) first.focus();
+  const save = async () => {
+    const body = {};
+    try{
+      tr.querySelectorAll('input[data-c]').forEach(inp => {
+        const c = cols.find(x => x.column_name === inp.dataset.c);
+        if (inp.value.trim() === '' && c.has_default) return;
+        const v = parse(c, inp.value);
+        if (v === undefined) throw new Error(c.column_name + '을(를) 입력하세요');
+        body[c.column_name] = v;
+      });
+      await api(cur, { method: 'POST', body, headers: { Prefer: 'return=minimal' } });
+      toast('추가했어요'); loadRows();
+    }catch(err){ toast(err.message); }
+  };
+  tr.querySelector('#nrSave').onclick = save;
+  tr.querySelectorAll('input').forEach(i => i.onkeydown = e => { if (e.key === 'Enter') save(); if (e.key === 'Escape') tr.remove(); });
+}
+
+function colMenu(btn){
+  document.querySelectorAll('.menu').forEach(m => m.remove());
+  const m = document.createElement('div'); m.className = 'menu';
+  const h = hidden(cur);
+  m.innerHTML = (schema[cur] || []).map(c => `<label><input type="checkbox" data-c="${esc(c.column_name)}" ${h.has(c.column_name) ? '' : 'checked'}> ${esc(c.column_name)}<span class="ty">${esc(shortType(c.data_type))}</span></label>`).join('');
+  const rc = btn.getBoundingClientRect();
+  m.style.left = (rc.left + scrollX) + 'px'; m.style.top = (rc.bottom + scrollY + 4) + 'px';
+  document.body.append(m);
+  m.querySelectorAll('input').forEach(cb => cb.onchange = () => {
+    const hs = hidden(cur); cb.checked ? hs.delete(cb.dataset.c) : hs.add(cb.dataset.c);
+    store.set('hide_' + cur, [...hs]); renderTable();
+  });
+  setTimeout(() => document.addEventListener('click', function off(e){ if (!m.contains(e.target)){ m.remove(); document.removeEventListener('click', off); } }), 0);
+}
+
+/* ---------- 도구 ---------- */
+async function merge(){
+  const a = $('#mFrom').value.trim(), b = $('#mTo').value.trim();
+  if (!a || !b || a === b){ toast('두 닉네임을 다르게 입력하세요'); return; }
+  if (!confirm(`'${a}'의 기록을 '${b}'(으)로 합칠까요?`)) return;
+  try{
+    const res = await rpc('pmpm_admin_merge_nick', { p_from: a, p_to: b });
+    const x = res && res[0] || { moved: 0, conflicts: 0 };
+    toast(`${x.moved}줄 옮겼어요` + (x.conflicts ? ` · 같은 시각이 겹친 ${x.conflicts}줄은 그대로 뒀어요` : ''));
+    $('#mFrom').value = ''; $('#mTo').value = ''; loadRows();
+  }catch(err){ toast('합치지 못했어요: ' + err.message); }
+}
+async function setPw(){
+  const p = $('#pwNew').value.trim();
+  if (p.length < 4){ toast('4자 이상 입력하세요'); return; }
+  if (!confirm('공용 비밀번호를 바꿀까요? 모든 참여자가 새 비밀번호를 다시 입력해야 해요.')) return;
+  try{ await rpc('pmpm_admin_set_password', { p_new: p }); $('#pwNew').value = ''; toast('공용 비밀번호를 바꿨어요'); }
+  catch(err){ toast('바꾸지 못했어요: ' + err.message); }
+}
+
+if (!window.Core){ document.getElementById('root').innerHTML = '<div class="empty">공용 로그인 파일(mnmn/core.v1.js)을 불러오지 못했어요.</div>'; }
+else start();
+</script>
+</body>
+</html>
